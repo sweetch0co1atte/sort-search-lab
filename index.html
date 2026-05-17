@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Sort & Search</title>
+  <style>
+    :root {
+      --bg: #050b1a;
+      --panel: rgba(15, 23, 42, 0.72);
+      --card: rgba(30, 41, 59, 0.82);
+      --line: rgba(148, 163, 184, 0.28);
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #34d399;
+      --shadow: 0 12px 36px rgba(2, 6, 23, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.15), transparent 42%),
+        linear-gradient(160deg, #030711, #0b1326 55%, #071024);
+    }
+
+    .wrap {
+      width: min(1080px, 92%);
+      margin: 0 auto;
+      padding: 22px 0 30px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--accent-2);
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+
+    nav a:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    nav a.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      color: #bff3ff;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(14, 38, 65, 0.76));
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 760px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.78);
+    }
+
+    .stat strong { color: #c4f8ff; display: block; margin-bottom: 3px; }
+    .stat span { color: var(--muted); font-size: 14px; }
+
+    .cards {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--card);
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 { margin-top: 0; margin-bottom: 10px; }
+    .card p, .card li { color: #cbd5e1; line-height: 1.5; }
+
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      text-decoration: none;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      background: linear-gradient(120deg, #22d3ee, #38bdf8);
+      color: #03212d;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .section-title {
+      margin: 24px 0 10px;
+      font-size: clamp(20px, 2.7vw, 28px);
+    }
+
+    .comparison {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      background: var(--card);
+    }
+
+    .comparison th, .comparison td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+
+    .comparison th { color: #bff3ff; background: rgba(15, 23, 42, 0.86); }
+    .comparison tr:last-child td { border-bottom: 0; }
+
+    .faq {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .faq details {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 10px 12px;
+    }
+
+    .faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #c4f8ff;
+    }
+
+    .faq p {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .quiz-box {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-box button {
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: linear-gradient(120deg, #22d3ee, #38bdf8);
+      color: #03212d;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    #quizResult {
+      margin-top: 8px;
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .hero { padding: 20px; }
+      nav a { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">Sort & Search Lab</div>
+      <nav>
+        <a class="active" href="index.html">Beranda</a>
+        <a href="sort.html">Simulasi Sort</a>
+        <a href="search.html">Simulasi Search</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Belajar Algoritma Dengan Visual Interaktif</h1>
+        <p>
+          Website ini membantu memahami <strong>Sorting</strong> dan <strong>Searching</strong> lewat
+          simulasi langkah demi langkah. Kamu bisa ubah data sendiri, jalankan algoritma, dan lihat prosesnya
+          secara real-time.
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <strong>2 Modul Interaktif</strong>
+            <span>Bubble Sort, Linear Search, Binary Search</span>
+          </div>
+          <div class="stat">
+            <strong>Realtime Feedback</strong>
+            <span>Status langkah dan hasil langsung ditampilkan</span>
+          </div>
+          <div class="stat">
+            <strong>Ramah Mobile</strong>
+            <span>Tetap nyaman di layar HP maupun laptop</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="card">
+          <h3>Simulasi Sorting</h3>
+          <p>Pelajari cara kerja Bubble Sort lewat animasi perbandingan dan pertukaran elemen.</p>
+          <a class="btn" href="sort.html">Mulai Belajar Sort</a>
+        </article>
+        <article class="card">
+          <h3>Simulasi Searching</h3>
+          <p>Bandingkan Linear Search dan Binary Search untuk mencari target di dalam array.</p>
+          <a class="btn" href="search.html">Mulai Belajar Search</a>
+        </article>
+        <article class="card">
+          <h3>Tips Pakai</h3>
+          <ul>
+            <li>Mulai dari jumlah data kecil agar alurnya mudah diikuti.</li>
+            <li>Coba target angka yang ada dan tidak ada di data.</li>
+            <li>Perhatikan jumlah langkah untuk bandingkan efisiensi.</li>
+          </ul>
+        </article>
+      </section>
+
+      <h2 class="section-title">Perbandingan Cepat Algoritma</h2>
+      <table class="comparison">
+        <thead>
+          <tr>
+            <th>Algoritma</th>
+            <th>Ide Utama</th>
+            <th>Kompleksitas Waktu</th>
+            <th>Kapan Cocok Dipakai</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Bubble Sort</td>
+            <td>Membandingkan elemen bersebelahan dan menukar jika salah urut.</td>
+            <td>Terburuk: O(n²), Terbaik: O(n)</td>
+            <td>Belajar konsep sorting dasar dan debugging langkah-per-langkah.</td>
+          </tr>
+          <tr>
+            <td>Linear Search</td>
+            <td>Mengecek data satu per satu dari awal sampai akhir.</td>
+            <td>O(n)</td>
+            <td>Data kecil atau data tidak terurut.</td>
+          </tr>
+          <tr>
+            <td>Binary Search</td>
+            <td>Membagi ruang pencarian menjadi dua di setiap langkah.</td>
+            <td>O(log n)</td>
+            <td>Data sudah terurut dan ingin pencarian lebih cepat.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="section-title">FAQ Singkat</h2>
+      <section class="faq">
+        <details>
+          <summary>Kenapa Binary Search lebih cepat?</summary>
+          <p>Karena setiap langkah langsung membuang setengah data yang tidak mungkin berisi target.</p>
+        </details>
+        <details>
+          <summary>Apakah Bubble Sort dipakai di dunia nyata?</summary>
+          <p>Jarang untuk data besar, tapi sangat bagus untuk memahami dasar logika pengurutan.</p>
+        </details>
+        <details>
+          <summary>Harus mulai belajar dari mana?</summary>
+          <p>Mulai dari Bubble Sort dan Linear Search dulu, lalu lanjut Binary Search setelah paham data terurut.</p>
+        </details>
+      </section>
+
+      <section class="quiz-box">
+        <h3>Mini Quiz</h3>
+        <p>Algoritma mana yang wajib menggunakan data terurut?</p>
+        <label><input type="radio" name="q1" value="a" /> Linear Search</label><br />
+        <label><input type="radio" name="q1" value="b" /> Binary Search</label><br />
+        <label><input type="radio" name="q1" value="c" /> Bubble Sort</label><br />
+        <button id="checkQuizBtn">Cek Jawaban</button>
+        <div id="quizResult">Pilih jawaban lalu klik tombol.</div>
+      </section>
+    </main>
+
+    <footer>
+      Dibuat untuk pembelajaran algoritma dasar - Sort & Search.
+    </footer>
+  </div>
+  <script>
+    const checkQuizBtn = document.getElementById("checkQuizBtn");
+    const quizResult = document.getElementById("quizResult");
+
+    checkQuizBtn.addEventListener("click", () => {
+      const selected = document.querySelector("input[name='q1']:checked");
+      if (!selected) {
+        quizResult.textContent = "Pilih salah satu jawaban dulu ya.";
+        return;
+      }
+      if (selected.value === "b") {
+        quizResult.textContent = "Benar! Binary Search butuh data terurut.";
+      } else {
+        quizResult.textContent = "Belum tepat. Jawaban benar: Binary Search.";
+      }
+    });
+  </script>
+</body>
+</html>

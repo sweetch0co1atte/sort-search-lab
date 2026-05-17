@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Searching - Linear & Binary</title>
+  <style>
+    :root {
+      --bg: #060d1e;
+      --panel: rgba(15, 23, 42, 0.74);
+      --card: rgba(25, 38, 63, 0.9);
+      --line: rgba(148, 163, 184, 0.3);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #a78bfa;
+      --accent2: #7c3aed;
+      --active: #f59e0b;
+      --found: #34d399;
+      --shadow: 0 12px 34px rgba(2, 6, 23, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(167, 139, 250, 0.18), transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.16), transparent 40%),
+        linear-gradient(180deg, #0a1225, #070f20 58%, #040a18);
+      color: var(--text);
+    }
+    .wrap { width: min(1080px, 92%); margin: 0 auto; padding: 22px 0 30px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+    .brand { font-size: 14px; font-weight: 700; color: #d8c7ff; }
+    nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      background: #111827d8;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+    nav a:hover { border-color: #c4b5fd; transform: translateY(-1px); }
+    nav a.active {
+      border-color: #c4b5fd;
+      background: rgba(167, 139, 250, 0.16);
+      color: #ede9fe;
+    }
+    .title {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 4vw, 38px);
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      max-width: 760px;
+      line-height: 1.55;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ddd6fe;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+    input, button, select {
+      border-radius: 10px;
+      border: 1px solid #475569cc;
+      padding: 9px 11px;
+      font-size: 14px;
+      background: #0f172a;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #c4b5fd;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+    }
+    button {
+      background: linear-gradient(125deg, var(--accent), var(--accent2));
+      color: #f5f3ff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+      border-color: rgba(167, 139, 250, 0.38);
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .hint {
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 13px;
+      color: #e9d5ff;
+      border: 1px dashed rgba(196, 181, 253, 0.55);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(167, 139, 250, 0.08);
+    }
+    #list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      min-height: 64px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #0f172acc;
+    }
+    .item {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1f2937;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+    .active { background: var(--active); color: #1b1b1b; }
+    .found { background: var(--found); color: #08261c; }
+    .meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #status {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.8);
+      color: #ddd6fe;
+    }
+    #datasetInfo {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      color: #c4b5fd;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .info-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .info-card h3 { margin: 0 0 8px; }
+    .info-card p, .info-card li { color: #ddd6fe; line-height: 1.5; }
+    .info-card ul { margin: 8px 0 0 18px; padding: 0; }
+    #analysis {
+      margin-top: 10px;
+      color: #ddd6fe;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .quiz {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.66);
+    }
+    .quiz button { margin-top: 8px; }
+    #quizFeedback { margin-top: 7px; color: #e9d5ff; }
+    @media (max-width: 700px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .controls > * { flex: 1; min-width: 47%; }
+      .controls > input:first-child { min-width: 100%; flex: 1 1 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">Sort & Search Lab</div>
+      <nav>
+        <a href="index.html">Beranda</a>
+        <a href="sort.html">Sort</a>
+        <a class="active" href="search.html">Search</a>
+      </nav>
+    </header>
+
+    <h1 class="title">Simulasi Searching</h1>
+    <p class="subtitle">
+      Pilih algoritma pencarian, tentukan target, lalu lihat bagaimana data diperiksa.
+      Cocok untuk memahami perbedaan cara kerja Linear Search dan Binary Search.
+    </p>
+
+    <section class="card">
+      <label class="field-label" for="dataInput">Data angka (pisah koma)</label>
+      <div class="controls">
+        <input id="dataInput" type="text" value="2,4,6,8,10,12,14,16,18" />
+        <input id="targetInput" type="number" value="12" aria-label="Angka target" />
+        <select id="algoSelect">
+          <option value="linear">Linear Search</option>
+          <option value="binary">Binary Search</option>
+        </select>
+        <button id="showBtn">Tampilkan Data</button>
+        <button id="startBtn">Mulai Cari</button>
+      </div>
+      <div class="hint">Catatan: Binary Search membutuhkan data terurut naik (otomatis diurutkan).</div>
+      <div id="list"></div>
+      <div class="meta">
+        <p id="status">Status: siap mencari.</p>
+        <p id="datasetInfo">Jumlah data: 0</p>
+      </div>
+      <p id="analysis">Analisis: pilih algoritma lalu mulai pencarian.</p>
+    </section>
+
+    <section class="grid">
+      <article class="info-card">
+        <h3>Linear Search</h3>
+        <p>Mencari elemen dari kiri ke kanan satu per satu sampai ketemu atau habis.</p>
+        <ul>
+          <li>Kompleksitas: O(n)</li>
+          <li>Tidak butuh data terurut</li>
+          <li>Cocok untuk data kecil/sederhana</li>
+        </ul>
+      </article>
+      <article class="info-card">
+        <h3>Binary Search</h3>
+        <p>Mengambil elemen tengah, lalu membuang separuh data yang tidak mungkin berisi target.</p>
+        <ul>
+          <li>Kompleksitas: O(log n)</li>
+          <li>Wajib data terurut</li>
+          <li>Sangat efisien untuk data besar</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="info-card">
+      <h3>Mini Quiz</h3>
+      <p>Jika data belum terurut, algoritma pencarian mana yang aman digunakan langsung?</p>
+      <div class="quiz">
+        <label><input type="radio" name="searchQuiz" value="a" /> Binary Search</label><br />
+        <label><input type="radio" name="searchQuiz" value="b" /> Linear Search</label><br />
+        <label><input type="radio" name="searchQuiz" value="c" /> Keduanya sama cepat</label><br />
+        <button id="quizBtn">Cek Jawaban</button>
+        <div id="quizFeedback">Jawab dulu untuk cek pemahamanmu.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const dataInput = document.getElementById("dataInput");
+    const targetInput = document.getElementById("targetInput");
+    const algoSelect = document.getElementById("algoSelect");
+    const showBtn = document.getElementById("showBtn");
+    const startBtn = document.getElementById("startBtn");
+    const list = document.getElementById("list");
+    const status = document.getElementById("status");
+    const datasetInfo = document.getElementById("datasetInfo");
+    const analysis = document.getElementById("analysis");
+    const quizBtn = document.getElementById("quizBtn");
+    const quizFeedback = document.getElementById("quizFeedback");
+
+    let arr = [];
+
+    function parseData() {
+      const nums = dataInput.value
+        .split(",")
+        .map((x) => Number(x.trim()))
+        .filter((x) => !Number.isNaN(x));
+      return nums.length ? nums : [2, 4, 6, 8, 10];
+    }
+
+    function render(active = -1, found = -1) {
+      list.innerHTML = "";
+      arr.forEach((v, idx) => {
+        const box = document.createElement("div");
+        box.className = "item";
+        if (idx === active) box.classList.add("active");
+        if (idx === found) box.classList.add("found");
+        box.textContent = v;
+        list.appendChild(box);
+      });
+      datasetInfo.textContent = `Jumlah data: ${arr.length}`;
+    }
+
+    function sleep(ms) {
+      return new Promise((res) => setTimeout(res, ms));
+    }
+
+    async function linearSearch(target) {
+      for (let i = 0; i < arr.length; i++) {
+        render(i, -1);
+        status.textContent = `Periksa indeks ${i}, nilai ${arr[i]}`;
+        await sleep(600);
+        if (arr[i] === target) {
+          render(i, i);
+          status.textContent = `Ketemu! Target ${target} ada di indeks ${i} (Linear Search).`;
+          analysis.textContent = `Analisis: Linear Search mengecek ${i + 1} elemen sebelum menemukan target.`;
+          return;
+        }
+      }
+      status.textContent = `Target ${target} tidak ditemukan (Linear Search).`;
+      analysis.textContent = `Analisis: Linear Search sudah memeriksa semua ${arr.length} elemen.`;
+    }
+
+    async function binarySearch(target) {
+      arr.sort((a, b) => a - b);
+      render();
+      let left = 0;
+      let right = arr.length - 1;
+      let step = 0;
+      while (left <= right) {
+        step++;
+        const mid = Math.floor((left + right) / 2);
+        render(mid, -1);
+        status.textContent = `Langkah ${step}: left=${left}, right=${right}, mid=${mid}, nilai=${arr[mid]}`;
+        await sleep(700);
+        if (arr[mid] === target) {
+          render(mid, mid);
+          status.textContent = `Ketemu! Target ${target} ada di indeks ${mid} (Binary Search).`;
+          analysis.textContent = `Analisis: Binary Search menemukan target dalam ${step} langkah (jauh lebih cepat untuk data besar).`;
+          return;
+        }
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+      }
+      status.textContent = `Target ${target} tidak ditemukan (Binary Search).`;
+      analysis.textContent = `Analisis: Binary Search selesai dalam ${step} langkah tanpa menemukan target.`;
+    }
+
+    showBtn.addEventListener("click", () => {
+      arr = parseData();
+      if (algoSelect.value === "binary") {
+        arr.sort((a, b) => a - b);
+        dataInput.value = arr.join(",");
+      }
+      render();
+      status.textContent = "Data ditampilkan. Silakan jalankan pencarian.";
+      analysis.textContent = "Analisis: data siap diuji. Bandingkan hasil Linear vs Binary untuk target yang sama.";
+    });
+
+    startBtn.addEventListener("click", async () => {
+      startBtn.disabled = true;
+      showBtn.disabled = true;
+      const target = Number(targetInput.value);
+      arr = parseData();
+      if (algoSelect.value === "binary") {
+        arr.sort((a, b) => a - b);
+        dataInput.value = arr.join(",");
+      }
+      render();
+      if (algoSelect.value === "linear") await linearSearch(target);
+      else await binarySearch(target);
+      startBtn.disabled = false;
+      showBtn.disabled = false;
+    });
+
+    quizBtn.addEventListener("click", () => {
+      const selected = document.querySelector("input[name='searchQuiz']:checked");
+      if (!selected) {
+        quizFeedback.textContent = "Pilih jawaban dulu.";
+        return;
+      }
+      quizFeedback.textContent = selected.value === "b"
+        ? "Benar! Linear Search bisa langsung dipakai pada data tidak terurut."
+        : "Belum tepat. Binary Search butuh data terurut.";
+    });
+
+    arr = parseData();
+    render();
+  </script>
+</body>
+</html>
